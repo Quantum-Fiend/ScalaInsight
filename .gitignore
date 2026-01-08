@@ -1,0 +1,15 @@
+*.class
+*.log
+*.sbt
+.bsp/
+.history/
+.vscode/
+.idea/
+target/
+lib_managed/
+src_managed/
+project/boot/
+project/target/
+project/project/
+.DS_Store
+thumbs.db

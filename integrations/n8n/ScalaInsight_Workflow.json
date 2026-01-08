@@ -1,0 +1,119 @@
+{
+  "name": "ScalaInsight Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.start",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "command": "java -jar /opt/tools/ScalaInsight.jar --path /data/repo --format json"
+      },
+      "name": "Run ScalaInsight",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        450,
+        300
+      ],
+      "notes": "Executes the ScalaInsight Fat JAR on the target directory."
+    },
+    {
+      "parameters": {
+        "jsonNotice": ""
+      },
+      "name": "Parse Output",
+      "type": "n8n-nodes-base.fromJson",
+      "typeVersion": 1,
+      "position": [
+        650,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$node[\"Parse Output\"].json[\"metrics\"].filter(m => m.complexityScore > 10).length}}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "name": "High Complexity?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        850,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "channel": "engineering-alerts",
+        "text": "=⚠️ High Complexity Detected in {{$node[\"Parse Output\"].json[\"totalFiles\"]}} files analyzed."
+      },
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Run ScalaInsight",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run ScalaInsight": {
+      "main": [
+        [
+          {
+            "node": "Parse Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Output": {
+      "main": [
+        [
+          {
+            "node": "High Complexity?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Complexity?": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
